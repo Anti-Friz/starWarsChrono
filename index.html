@@ -13,7 +13,17 @@
         <p class="eyebrow">STAR WARS • LEGENDS</p>
         <h1>Хронологія матеріалів</h1>
       </div>
-      <div class="count" id="count">0 записів</div>
+      <div class="planning-controls">
+        <div class="count" id="count">0 записів</div>
+        <label class="switch-label">
+          <input id="planning-toggle" type="checkbox">
+          <span>Режим планування</span>
+        </label>
+        <div id="mode-switch" class="mode-switch" hidden>
+          <button type="button" class="mode-button active" data-mode="view">Перегляд</button>
+          <button type="button" class="mode-button" data-mode="edit">Редагування</button>
+        </div>
+      </div>
     </div>
 
     <div class="toolbar">

@@ -3,14 +3,62 @@ const count = document.querySelector("#count");
 const search = document.querySelector("#search");
 const sort = document.querySelector("#sort");
 const filters = document.querySelector("#filters");
+const planningToggle = document.querySelector("#planning-toggle");
+const modeSwitch = document.querySelector("#mode-switch");
 
 let media = [];
 let activeTypes = new Set();
+let planningMode = false;
+let planningViewMode = "view";
+let planningData = loadPlanningData();
+
+try {
+  const planningSettings = JSON.parse(localStorage.getItem("starWarsChronoSettings") || "{}");
+  planningMode = planningSettings.planningMode === true;
+  planningViewMode = planningSettings.viewMode === "edit" ? "edit" : "view";
+  planningToggle.checked = planningMode;
+  modeSwitch.hidden = !planningMode;
+  modeSwitch.querySelectorAll("[data-mode]").forEach(button =>
+    button.classList.toggle("active", button.dataset.mode === planningViewMode)
+  );
+} catch {
+  // Keep the default view when saved settings are invalid.
+}
 
 const esc = (value) => String(value ?? "")
   .replaceAll("&", "&amp;")
   .replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;");
+
+function getItemKey(item) {
+  return `${item.era}::${item.year}::${item.title}`;
+}
+
+function loadPlanningData() {
+  try {
+    return JSON.parse(localStorage.getItem("starWarsChronoPlanning") || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function savePlanningData() {
+  localStorage.setItem("starWarsChronoPlanning", JSON.stringify(planningData));
+}
+
+function savePlanningSettings() {
+  localStorage.setItem("starWarsChronoSettings", JSON.stringify({
+    planningMode,
+    viewMode: planningViewMode,
+  }));
+}
+
+function updatePlanningItem(input, field) {
+  const key = input.dataset.key;
+  planningData[key] ||= {};
+  planningData[key][field] = field === "watched" ? input.checked : input.value;
+  savePlanningData();
+}
 
 function setFilters() {
   const types = [...new Map(media.map(item => [item.typeKey, item.typeName])).entries()]
@@ -64,11 +112,30 @@ function render() {
 }
 
 function entryTemplate(item) {
-  return `<article class="entry">
+  const state = planningData[getItemKey(item)] || {};
+  const planningColumns = planningMode ? `
+    <span class="watched">
+      ${planningViewMode === "edit"
+        ? `<label><input type="checkbox" class="watched-input" data-key="${esc(getItemKey(item))}" ${state.watched ? "checked" : ""}> Переглянуто</label>`
+        : (state.watched ? "Так" : "Ні")}
+    </span>
+    <span class="plan-date">
+      ${planningViewMode === "edit"
+        ? `<input type="date" class="date-input" data-key="${esc(getItemKey(item))}" value="${esc(state.date || "")}" aria-label="Дата перегляду">`
+        : esc(state.date || "—")}
+    </span>
+    <span class="plan-note">
+      ${planningViewMode === "edit"
+        ? `<input type="text" class="note-input" data-key="${esc(getItemKey(item))}" value="${esc(state.note || "")}" placeholder="Примітка" aria-label="Примітка">`
+        : esc(state.note || "—")}
+    </span>` : "";
+
+  return `<article class="entry${planningMode ? " planning" : ""}">
     <span class="year">${esc(item.year)}</span>
     <span class="type">${esc(item.typeName)}</span>
     <span class="title">${esc(item.title)}</span>
     <span class="author">${esc(item.author)}</span>
+    ${planningColumns}
   </article>`;
 }
 
@@ -83,6 +150,42 @@ filters.addEventListener("click", event => {
 
 search.addEventListener("input", render);
 sort.addEventListener("change", render);
+
+planningToggle.addEventListener("change", () => {
+  planningMode = planningToggle.checked;
+  modeSwitch.hidden = !planningMode;
+  savePlanningSettings();
+  render();
+});
+
+modeSwitch.addEventListener("click", event => {
+  const button = event.target.closest("[data-mode]");
+  if (!button) return;
+  planningViewMode = button.dataset.mode;
+  modeSwitch.querySelectorAll("[data-mode]").forEach(item =>
+    item.classList.toggle("active", item === button)
+  );
+  savePlanningSettings();
+  render();
+});
+
+timeline.addEventListener("change", event => {
+  if (!planningMode || planningViewMode !== "edit") return;
+  if (event.target.matches(".watched-input")) {
+    updatePlanningItem(event.target, "watched");
+  } else if (event.target.matches(".date-input")) {
+    updatePlanningItem(event.target, "date");
+  } else if (event.target.matches(".note-input")) {
+    updatePlanningItem(event.target, "note");
+  }
+});
+
+timeline.addEventListener("input", event => {
+  if (!planningMode || planningViewMode !== "edit") return;
+  if (event.target.matches(".note-input")) {
+    updatePlanningItem(event.target, "note");
+  }
+});
 
 fetch("media.json")
   .then(response => {
