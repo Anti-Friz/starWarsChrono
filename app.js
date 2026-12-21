@@ -16,8 +16,10 @@ try {
   const planningSettings = JSON.parse(localStorage.getItem("starWarsChronoSettings") || "{}");
   planningMode = planningSettings.planningMode === true;
   planningViewMode = planningSettings.viewMode === "edit" ? "edit" : "view";
-  planningToggle.checked = planningMode;
+  planningToggle.classList.toggle("active", planningMode);
+  planningToggle.setAttribute("aria-pressed", String(planningMode));
   modeSwitch.hidden = !planningMode;
+  modeSwitch.dataset.active = planningViewMode;
   modeSwitch.querySelectorAll("[data-mode]").forEach(button =>
     button.classList.toggle("active", button.dataset.mode === planningViewMode)
   );
@@ -126,7 +128,7 @@ function entryTemplate(item) {
     </span>
     <span class="plan-note">
       ${planningViewMode === "edit"
-        ? `<input type="text" class="note-input" data-key="${esc(getItemKey(item))}" value="${esc(state.note || "")}" placeholder="Примітка" aria-label="Примітка">`
+        ? `<textarea class="note-input" data-key="${esc(getItemKey(item))}" rows="3" placeholder="Примітка" aria-label="Примітка">${esc(state.note || "")}</textarea>`
         : esc(state.note || "—")}
     </span>` : "";
 
@@ -151,8 +153,10 @@ filters.addEventListener("click", event => {
 search.addEventListener("input", render);
 sort.addEventListener("change", render);
 
-planningToggle.addEventListener("change", () => {
-  planningMode = planningToggle.checked;
+planningToggle.addEventListener("click", () => {
+  planningMode = !planningMode;
+  planningToggle.classList.toggle("active", planningMode);
+  planningToggle.setAttribute("aria-pressed", String(planningMode));
   modeSwitch.hidden = !planningMode;
   savePlanningSettings();
   render();
@@ -162,6 +166,7 @@ modeSwitch.addEventListener("click", event => {
   const button = event.target.closest("[data-mode]");
   if (!button) return;
   planningViewMode = button.dataset.mode;
+  modeSwitch.dataset.active = planningViewMode;
   modeSwitch.querySelectorAll("[data-mode]").forEach(item =>
     item.classList.toggle("active", item === button)
   );

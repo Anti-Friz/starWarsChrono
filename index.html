@@ -15,11 +15,10 @@
       </div>
       <div class="planning-controls">
         <div class="count" id="count">0 записів</div>
-        <label class="switch-label">
-          <input id="planning-toggle" type="checkbox">
-          <span>Режим планування</span>
-        </label>
-        <div id="mode-switch" class="mode-switch" hidden>
+        <button id="planning-toggle" class="planning-button" type="button" aria-pressed="false">
+          Режим планування
+        </button>
+        <div id="mode-switch" class="mode-switch" data-active="view" hidden>
           <button type="button" class="mode-button active" data-mode="view">Перегляд</button>
           <button type="button" class="mode-button" data-mode="edit">Редагування</button>
         </div>
