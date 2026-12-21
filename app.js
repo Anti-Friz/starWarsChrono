@@ -1,5 +1,4 @@
 const timeline = document.querySelector("#timeline");
-const count = document.querySelector("#count");
 const search = document.querySelector("#search");
 const sort = document.querySelector("#sort");
 const filters = document.querySelector("#filters");
@@ -94,7 +93,6 @@ function render() {
     );
   }
 
-  count.textContent = `${items.length} ${items.length === 1 ? "запис" : "записів"}`;
 
   if (!items.length) {
     timeline.innerHTML = `<p>Нічого не знайдено.</p>`;
@@ -124,7 +122,7 @@ function entryTemplate(item) {
     <span class="watched">
       ${planningViewMode === "edit"
         ? `<label><input type="checkbox" class="watched-input" data-key="${esc(getItemKey(item))}" ${state.watched ? "checked" : ""}> Переглянуто</label>`
-        : (state.watched ? "Так" : "Ні")}
+        : (state.watched ? "Переглянуто" : "Не переглянуто")}
     </span>
     <span class="plan-date">
       ${planningViewMode === "edit"

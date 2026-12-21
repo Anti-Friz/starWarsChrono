@@ -149,15 +149,22 @@ main {
 .author { color: var(--muted); text-align: right; }
 
 .planning-controls {
+  position: absolute;
+  top: 18px;
+  right: clamp(16px, 4vw, 48px);
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
-  max-width: 520px;
+  max-width: min(720px, 70vw);
 }
 
 .planning-button {
+  position: relative;
+  order: 10;
+  flex: 0 0 auto;
   min-height: 34px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -296,7 +303,7 @@ main {
 }
 
 @media (max-width: 760px) {
-  header { position: static; }
+  header { position: relative; }
   .toolbar { grid-template-columns: 1fr; }
   .title-row { align-items: start; }
   .planning-controls { max-width: 220px; }
