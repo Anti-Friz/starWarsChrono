@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Хронологія легендарних матеріалів</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="title-row">
+      <div>
+        <p class="eyebrow">STAR WARS • LEGENDS</p>
+        <h1>Хронологія матеріалів</h1>
+      </div>
+      <div class="count" id="count">0 записів</div>
+    </div>
+
+    <div class="toolbar">
+      <label class="search">
+        <span>Пошук</span>
+        <input id="search" type="search" placeholder="Назва, автор або епоха">
+      </label>
+      <label>
+        <span>Сортування</span>
+        <select id="sort">
+          <option value="chronological">За хронологією</option>
+          <option value="title">За назвою</option>
+        </select>
+      </label>
+    </div>
+    <div id="filters" class="filters" aria-label="Фільтри типів"></div>
+  </header>
+
+  <main id="timeline" aria-live="polite"></main>
+
+  <script src="app.js"></script>
+</body>
+</html>
