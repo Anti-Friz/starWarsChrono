@@ -61,15 +61,27 @@ def parse_row_block(lines):
     title = ""
     author = ""
 
-    # The title link is the first wiki link after the year cell.
-    links = re.findall(r"\[\[([^]|]+(?:\|[^]]+)?)\]\]", block)
-    for link in links:
-        label = link.split("|", 1)[1] if "|" in link else link
-        if re.match(r"^\d{1,6}(?:\s|$)", label):
-            continue
-        if not title:
-            title = clean(label)
-            continue
+    # Parse the title cell itself. References earlier in the year cell must not
+    # be mistaken for the media title.
+    title_line = next(
+        (line for line in lines if "||" in line and "style=" in line),
+        None,
+    )
+    if title_line:
+        title_parts = re.split(r"\|\|", title_line)
+        title_candidate = title_parts[-1].strip()
+    else:
+        title_candidate = ""
+
+    title_links = re.findall(
+        r"\[\[([^]|]+(?:\|[^]]+)?)\]\]",
+        title_candidate,
+    )
+    if title_links:
+        title_link = title_links[-1]
+        title = clean(title_link.split("|", 1)[1] if "|" in title_link else title_link)
+    elif title_candidate:
+        title = clean(title_candidate)
 
     # Author rows are separate table cells beginning with ||.
     author_match = re.findall(r"\|\|\s*(?:''')?\s*\[\[([^]|]+(?:\|[^]]+)?)\]\]", block)

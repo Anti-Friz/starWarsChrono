@@ -245,7 +245,7 @@ importPlanningFile.addEventListener("change", async () => {
   }
 });
 
-fetch("media.json")
+fetch(`media.json?v=${Date.now()}`, { cache: "no-store" })
   .then(response => {
     if (!response.ok) throw new Error("Не вдалося завантажити media.json");
     return response.json();
