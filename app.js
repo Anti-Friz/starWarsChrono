@@ -5,6 +5,10 @@ const sort = document.querySelector("#sort");
 const filters = document.querySelector("#filters");
 const planningToggle = document.querySelector("#planning-toggle");
 const modeSwitch = document.querySelector("#mode-switch");
+const planningActions = document.querySelector("#planning-actions");
+const exportPlanning = document.querySelector("#export-planning");
+const importPlanning = document.querySelector("#import-planning");
+const importPlanningFile = document.querySelector("#import-planning-file");
 
 let media = [];
 let activeTypes = new Set();
@@ -19,6 +23,7 @@ try {
   planningToggle.classList.toggle("active", planningMode);
   planningToggle.setAttribute("aria-pressed", String(planningMode));
   modeSwitch.hidden = !planningMode;
+  planningActions.hidden = !planningMode;
   modeSwitch.dataset.active = planningViewMode;
   modeSwitch.querySelectorAll("[data-mode]").forEach(button =>
     button.classList.toggle("active", button.dataset.mode === planningViewMode)
@@ -158,6 +163,7 @@ planningToggle.addEventListener("click", () => {
   planningToggle.classList.toggle("active", planningMode);
   planningToggle.setAttribute("aria-pressed", String(planningMode));
   modeSwitch.hidden = !planningMode;
+  planningActions.hidden = !planningMode;
   savePlanningSettings();
   render();
 });
@@ -189,6 +195,55 @@ timeline.addEventListener("input", event => {
   if (!planningMode || planningViewMode !== "edit") return;
   if (event.target.matches(".note-input")) {
     updatePlanningItem(event.target, "note");
+  }
+});
+
+exportPlanning.addEventListener("click", () => {
+  const payload = {
+    format: "starWarsChronoPlanning",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    planning: planningData,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `star-wars-chrono-planning-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+importPlanning.addEventListener("click", () => {
+  importPlanningFile.click();
+});
+
+importPlanningFile.addEventListener("change", async () => {
+  const [file] = importPlanningFile.files;
+  if (!file) return;
+
+  try {
+    const payload = JSON.parse(await file.text());
+    const importedPlanning = payload.format === "starWarsChronoPlanning"
+      ? payload.planning
+      : payload.planning || payload;
+
+    if (!importedPlanning || typeof importedPlanning !== "object" || Array.isArray(importedPlanning)) {
+      throw new Error("Файл не містить дані планування");
+    }
+
+    if (!window.confirm("Імпорт замінить поточні позначки та примітки. Продовжити?")) {
+      importPlanningFile.value = "";
+      return;
+    }
+
+    planningData = importedPlanning;
+    savePlanningData();
+    render();
+  } catch (error) {
+    window.alert(`Не вдалося імпортувати планування: ${error.message}`);
+  } finally {
+    importPlanningFile.value = "";
   }
 });
 

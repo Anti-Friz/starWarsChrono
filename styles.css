@@ -9,6 +9,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -153,6 +154,7 @@ main {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px;
+  max-width: 520px;
 }
 
 .planning-button {
@@ -182,9 +184,33 @@ main {
   box-shadow: 0 0 14px rgba(241, 199, 91, .24);
 }
 
+.planning-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.planning-action {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 9px;
+  color: var(--muted);
+  background: var(--panel);
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease, background-color .2s ease;
+}
+
+.planning-action:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
 .mode-switch {
   position: relative;
   display: flex;
+  align-items: stretch;
+  height: 34px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--panel);
@@ -194,23 +220,28 @@ main {
 .mode-switch::before {
   content: "";
   position: absolute;
-  z-index: -1;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 50%;
+  z-index: 0;
+  top: 1px;
+  bottom: 1px;
+  left: 1px;
+  width: calc(50% - 1px);
   border-radius: 7px;
   background: var(--accent);
   transition: transform .28s cubic-bezier(.2, .75, .25, 1);
 }
 
 .mode-switch[data-active="edit"]::before {
-  transform: translateX(100%);
+  transform: translateX(102px);
 }
 
 .mode-button {
+  position: relative;
+  z-index: 1;
+  width: 104px;
+  height: 32px;
+  margin: 0;
   border: 0;
-  padding: 7px 10px;
+  padding: 6px 8px;
   color: var(--muted);
   background: transparent;
   cursor: pointer;
