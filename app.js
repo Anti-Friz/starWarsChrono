@@ -88,8 +88,7 @@ function render() {
   } else {
     items = [...items].sort((a, b) =>
       a.sort - b.sort ||
-      a.era.localeCompare(b.era, "uk") ||
-      a.title.localeCompare(b.title, "uk")
+      (a.sourceIndex ?? 0) - (b.sourceIndex ?? 0)
     );
   }
 

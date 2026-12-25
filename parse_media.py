@@ -108,6 +108,7 @@ for line in wiki.splitlines():
                     "author": author, "typeKey": cls,
                     "typeName": mapping.get(cls, cls),
                     "sort": -number if "ДБЯ" in year else number,
+                    "sourceIndex": len(items),
                 })
         current = None
         current_lines = None
@@ -126,6 +127,7 @@ for line in wiki.splitlines():
                     "author": author, "typeKey": cls,
                     "typeName": mapping.get(cls, cls),
                     "sort": -number if "ДБЯ" in year else number,
+                    "sourceIndex": len(items),
                 })
         class_match = re.search(r'class="([^"]*)"', line)
         current = {
@@ -149,6 +151,7 @@ if current is not None and current_lines:
             "author": author, "typeKey": cls,
             "typeName": mapping.get(cls, cls),
             "sort": -number if "ДБЯ" in year else number,
+            "sourceIndex": len(items),
         })
 
 with (root / "media.json").open("w", encoding="utf-8") as handle:
